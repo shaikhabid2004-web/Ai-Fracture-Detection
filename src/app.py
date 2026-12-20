@@ -3,6 +3,7 @@ import sys
 import io
 import base64
 import json
+import urllib.request
 import cv2
 import numpy as np
 import torch
@@ -26,6 +27,25 @@ DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 MURA_CHECKPOINT = os.path.join(WORKSPACE_ROOT, "checkpoints", "best_mura_finetuned_model.pt")
 FRACATLAS_CHECKPOINT = os.path.join(WORKSPACE_ROOT, "checkpoints", "best_fracatlas_model.pt")
 LEGACY_CHECKPOINT = os.path.join(WORKSPACE_ROOT, "checkpoints", "best_fracture_model.pt")
+
+# Checkpoint delivery: 52 MB trained weights are hosted as a GitHub Release
+# asset (too large for a normal snapshot commit). Download once on startup
+# if missing; override with CHECKPOINT_URL env var if the asset moves.
+CHECKPOINT_URL = os.environ.get(
+    "CHECKPOINT_URL",
+    "https://github.com/shaikhabid2004-web/Ai-Fracture-Detection/releases/download/v1.0-model/best_fracatlas_model.pt",
+)
+if not os.path.exists(FRACATLAS_CHECKPOINT) and not os.path.exists(LEGACY_CHECKPOINT):
+    try:
+        os.makedirs(os.path.dirname(FRACATLAS_CHECKPOINT), exist_ok=True)
+        print(f"[BoneSense App] Downloading trained checkpoint from {CHECKPOINT_URL} ...")
+        urllib.request.urlretrieve(CHECKPOINT_URL, FRACATLAS_CHECKPOINT + ".tmp")
+        os.replace(FRACATLAS_CHECKPOINT + ".tmp", FRACATLAS_CHECKPOINT)
+        print("[BoneSense App] Checkpoint download complete.")
+    except Exception as e:
+        print(f"[BoneSense App] Checkpoint download failed ({e}); falling back to pretrained backbone.")
+
+torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
 
 if os.path.exists(MURA_CHECKPOINT):
     CHECKPOINT_PATH = MURA_CHECKPOINT
@@ -55,7 +75,7 @@ model.eval()
 # Load Specialized Anatomy Classifier (Shoulder, Leg, Hand, Hip)
 anatomy_classifier = load_anatomy_classifier(device=DEVICE)
 if anatomy_classifier:
-    print("[BoneSense App] Loaded Specialized 4-Class Anatomy Classifier (96.5% Accuracy)")
+    print("[BoneSense App] Loaded Specialized 4-Class Anatomy Classifier")
 
 cam_engine = GradCAMPlusPlus(model)
 
@@ -362,13 +382,13 @@ def analyze():
 
     if is_fracture:
         status_col = (0, 0, 255) # Red for fracture
-        cv2.putText(header_canvas, f"DIAGNOSIS: FRACTURE ({prob*100:.1f}%) | {subtype_name}", (15, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.58, status_col, 2, cv2.LINE_AA)
-        cv2.putText(header_canvas, f"Surgeon: Tilt {metrics['angulation_deg']}\u00b0 | Gap {metrics['displacement_gap_mm']} mm | Len {metrics['length_mm']} mm", (15, 58), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 220, 255), 2, cv2.LINE_AA)
+        cv2.putText(header_canvas, f"SCREENING FLAG: FRACTURE SCORE {prob*100:.1f}% | {body_part}", (15, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.58, status_col, 2, cv2.LINE_AA)
+        cv2.putText(header_canvas, "Approx. ROI only | Tilt/gap: future scope, not measured", (15, 58), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 220, 255), 2, cv2.LINE_AA)
         cv2.putText(header_canvas, f"Region: {anatomical_portion}", (15, 84), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (200, 200, 200), 1, cv2.LINE_AA)
     else:
         status_col = (0, 255, 0) # Green for normal
-        cv2.putText(header_canvas, f"DIAGNOSIS: NORMAL ({diag_conf:.1f}%) | Intact {body_part} Skeleton", (15, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.58, status_col, 2, cv2.LINE_AA)
-        cv2.putText(header_canvas, f"Cortex Alignment: Smooth & Continuous ({body_part} margins)", (15, 58), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 128), 2, cv2.LINE_AA)
+        cv2.putText(header_canvas, f"NO SCREENING FLAG ({diag_conf:.1f}%) | {body_part} - research prototype", (15, 28), cv2.FONT_HERSHEY_SIMPLEX, 0.58, status_col, 2, cv2.LINE_AA)
+        cv2.putText(header_canvas, "Not a diagnosis - educational research prototype", (15, 58), cv2.FONT_HERSHEY_SIMPLEX, 0.55, (0, 255, 128), 2, cv2.LINE_AA)
         cv2.putText(header_canvas, f"Region: {anatomical_portion}", (15, 84), cv2.FONT_HERSHEY_SIMPLEX, 0.50, (180, 180, 180), 1, cv2.LINE_AA)
 
     p1 = np.zeros((512 + header_h, 512, 3), dtype=np.uint8)
@@ -401,11 +421,11 @@ def analyze():
             {"name": name, "prob": round(float(sub_probs[i] * 100.0), 1) if sub_probs is not None else 0.0}
             for i, name in enumerate(FRACTURE_SUBTYPES)
         ],
-        "angulation_deg": metrics["angulation_deg"],
-        "displacement_gap_mm": metrics["displacement_gap_mm"],
-        "length_mm": metrics["length_mm"],
-        "width_mm": metrics["width_mm"],
-        "height_mm": metrics["height_mm"],
+        "angulation_deg": None,  # future scope: needs calibrated scale + validation
+        "displacement_gap_mm": None,  # future scope: needs calibrated scale + validation
+        "length_mm": None,  # no calibrated mm scale; bbox is in pixels
+        "width_mm": None,
+        "height_mm": None,
         "bbox": metrics["bbox"],
         "anatomical_portion": metrics["anatomical_portion"],
         "images": {

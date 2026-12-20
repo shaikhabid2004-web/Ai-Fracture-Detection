@@ -538,7 +538,7 @@ def draw_orthopedic_calipers(canvas, metrics):
         cv2.line(canvas, p1, p2, (0, 255, 255), 2, cv2.LINE_AA) # Yellow
         
     # 4. Draw Angulation Degree Label
-    ang_text = f"Tilt: {metrics['angulation_deg']}\u00b0"
+    ang_text = "Tilt: future scope"
     cv2.putText(canvas, ang_text, (xmax + 8, cy - 8), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (0, 200, 255), 2, cv2.LINE_AA)
     
     # 5. Draw Displacement Gap Caliper (Magenta)
@@ -550,7 +550,7 @@ def draw_orthopedic_calipers(canvas, metrics):
     cv2.line(canvas, (gap_x1 - 4, gap_y1), (gap_x1 + 4, gap_y1), (255, 0, 255), 2)
     cv2.line(canvas, (gap_x2 - 4, gap_y2), (gap_x2 + 4, gap_y2), (255, 0, 255), 2)
     
-    gap_text = f"Gap: {metrics['displacement_gap_mm']} mm"
+    gap_text = "Gap: not measured"
     cv2.putText(canvas, gap_text, (xmax + 8, cy + 18), cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 100, 255), 2, cv2.LINE_AA)
     return canvas
 

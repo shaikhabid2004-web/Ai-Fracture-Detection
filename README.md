@@ -70,11 +70,33 @@ python src/app.py
 
 Then open http://localhost:5000/ in your browser.
 
-**Checkpoint note:** this repository includes `checkpoints/anatomy_classifier.pt`
-but **not** the trained fracture-model checkpoint. A fresh clone therefore
-runs the dashboard with the pretrained ResNet-18 backbone for fracture scoring,
-so its scores will not reproduce the results above. The trained checkpoint
-will be added separately.
+**Checkpoint note:** the trained fracture checkpoint (52 MB) is delivered as a
+GitHub Release asset (`v1.0-model` / `best_fracatlas_model.pt`); the app
+downloads it automatically on first startup if it is missing (override with
+the `CHECKPOINT_URL` environment variable).
+
+## Deployment (Render) and hosted-model metrics
+
+The live demo is deployed on Render's free plan from this repository
+(`render.yaml`, service `bonesense-fracture-ai`). Free instances sleep after
+~15 minutes without traffic and take about a minute to wake on the next visit.
+
+**Important — hosted model vs. original study model:** the original trained
+checkpoint from the study above was not preserved in this repository, so the
+hosted demo uses a **retrained replacement checkpoint** (same architecture:
+ResNet-18 + CBAM + relational attention; FracAtlas, 3,941 unique images;
+different split). Its own held-out test results (433 images) are:
+
+| Metric (retrained hosted model) | Value |
+| :--- | :--- |
+| Recall | 54.5% (42 of 77 fractures flagged) |
+| Precision | 62.7% |
+| Accuracy | 86.1% |
+| ROC AUC | 0.873 |
+
+Do not attribute the original study metrics (73.77% recall etc., 432-image
+test) to the hosted retrained model. Tilt angle and fracture gap remain
+future-scope only and are shown as "not measured" in the dashboard.
 
 ## Future scope
 

@@ -894,26 +894,26 @@
             <div class="cyber-card">
                 <div class="cyber-card-hdr">
                     <span><span class="prefix">::</span>TELEMETRY HUD</span>
-                    <span style="font-family: var(--font-terminal); font-size: 0.68rem; color: var(--accent-cyan);">0.150 mm/px</span>
+                    <span style="font-family: var(--font-terminal); font-size: 0.68rem; color: var(--accent-cyan);">RESEARCH PROTOTYPE</span>
                 </div>
 
                 <div class="telemetry-2x2">
                     <div class="telemetry-tile">
-                        <span class="telemetry-tile-lbl">CORTICAL GAP</span>
-                        <span class="telemetry-tile-val" id="kpiGap">-- mm</span>
-                        <span class="telemetry-tile-sub">&lt; 0.2mm INTACT</span>
+                        <span class="telemetry-tile-lbl">FRACTURE GAP (FUTURE)</span>
+                        <span class="telemetry-tile-val" id="kpiGap">Not measured</span>
+                        <span class="telemetry-tile-sub">NEEDS CALIBRATED SCALE</span>
                     </div>
 
                     <div class="telemetry-tile">
-                        <span class="telemetry-tile-lbl">AXIS TILT</span>
-                        <span class="telemetry-tile-val" id="kpiTilt">--°</span>
-                        <span class="telemetry-tile-sub">0.0° ANATOMICAL</span>
+                        <span class="telemetry-tile-lbl">TILT ANGLE (FUTURE)</span>
+                        <span class="telemetry-tile-val" id="kpiTilt">Not measured</span>
+                        <span class="telemetry-tile-sub">NEEDS VALIDATION</span>
                     </div>
 
                     <div class="telemetry-tile">
-                        <span class="telemetry-tile-lbl">CRACK EXTENT</span>
-                        <span class="telemetry-tile-val" id="kpiLength">-- mm</span>
-                        <span class="telemetry-tile-sub">PROPAGATION</span>
+                        <span class="telemetry-tile-lbl">APPROX. ROI</span>
+                        <span class="telemetry-tile-val" id="kpiLength">-- px</span>
+                        <span class="telemetry-tile-sub">MODEL RESPONSE AREA</span>
                     </div>
 
                     <div class="telemetry-tile">
@@ -1249,7 +1249,7 @@
 
             // 1. Update the 3 Robotic Highlight Badges
             document.getElementById('heroStudyVal').textContent = sName;
-            document.getElementById('heroStudySub').textContent = `STATUS: ${data.is_fracture ? 'ACUTE FRACTURE DETECTED' : 'INTACT OSSEOUS STRUCTURE'}`;
+            document.getElementById('heroStudySub').textContent = `STATUS: ${data.is_fracture ? 'FRACTURE SCREENING FLAG' : 'NO SCREENING FLAG'}`;
 
             document.getElementById('heroAnatomyVal').textContent = `${bPart} (${data.anatomical_portion})`;
             document.getElementById('heroAnatomySub').textContent = `CLASSIFICATION CONFIDENCE: ${bConf}`;
@@ -1260,21 +1260,23 @@
             let robotText = '';
             if (data.is_fracture) {
                 robotText = `>> TARGET SPECIMEN : ${bPart} [${data.anatomical_portion}]\n` +
-                    `>> INTEGRITY STATUS: <span class="robotic-tag-fracture">ACUTE CORTICAL FRACTURE DETECTED</span> (CONFIDENCE: ${data.confidence_pct}%)\n` +
-                    `>> BIOMECHANICAL TELEMETRY:\n` +
-                    `   ├─ CORTICAL DISPLACEMENT STEP-OFF : ${data.displacement_gap_mm} mm (NORMAL REF: &lt; 0.2 mm)\n` +
-                    `   ├─ LONGITUDINAL AXIS TILT ANGLE   : ${data.angulation_deg}° DEVIATION\n` +
-                    `   ├─ FRACTURE CRACK PROPAGATION     : ${data.length_mm} mm EXTENT\n` +
+                    `>> INTEGRITY STATUS: <span class="robotic-tag-fracture">FRACTURE SCREENING FLAG</span> (CONFIDENCE: ${data.confidence_pct}%)\n` +
+                    `>> RESEARCH PROTOTYPE - SCREENING ONLY, NOT A DIAGNOSIS:\n` +
+                    `   ├─ FRACTURE GAP / TILT ANGLE      : FUTURE SCOPE - NOT MEASURED
+` +
+                                        `   ├─ APPROXIMATE ROI (PIXELS)       : ${data.bbox ? (data.bbox[2]-data.bbox[0]) + ' x ' + (data.bbox[3]-data.bbox[1]) + ' px' : 'n/a'}
+` +
                     `   └─ MORPHOLOGICAL SUBTYPE CLASSIF. : ${data.subtype.split('(')[0].trim().toUpperCase()} (${data.subtype_confidence}% MATCH)\n` +
-                    `>> CLINICAL DIRECTIVE: IMMEDIATE ORTHOPEDIC TRAUMA IMMOBILIZATION AND SURGICAL CONSULTATION REQUIRED.`;
+                    `>> NOTE: EDUCATIONAL PROTOTYPE - CLINICAL REVIEW REQUIRED FOR ANY REAL CASE.`;
             } else {
                 robotText = `>> TARGET SPECIMEN : ${bPart} [${data.anatomical_portion}]\n` +
-                    `>> INTEGRITY STATUS: <span class="robotic-tag-normal">NO FRACTURE DETECTED (INTACT SKELETON)</span> (CONFIDENCE: ${data.confidence_pct}%)\n` +
-                    `>> BIOMECHANICAL TELEMETRY:\n` +
-                    `   ├─ CORTICAL DISPLACEMENT STEP-OFF : 0.0 mm (CONTINUOUS CORTICAL BOUNDARY)\n` +
-                    `   ├─ LONGITUDINAL AXIS TILT ANGLE   : 0.0° (ANATOMICALLY ALIGNED)\n` +
-                    `   └─ TRABECULAR ARCHITECTURE STATUS : 100% HEALTHY BONE DENSITY CONFIRMED\n` +
-                    `>> CLINICAL DIRECTIVE: NO FRACTURES OR PERIOSTEAL LESIONS IDENTIFIED. STANDARD CONSERVATIVE PROTOCOL ADVISED.`;
+                    `>> INTEGRITY STATUS: <span class="robotic-tag-normal">NO SCREENING FLAG</span> (CONFIDENCE: ${data.confidence_pct}%)\n` +
+                    `>> RESEARCH PROTOTYPE - SCREENING ONLY, NOT A DIAGNOSIS:\n` +
+                    `   ├─ FRACTURE GAP / TILT ANGLE      : FUTURE SCOPE - NOT MEASURED
+` +
+                                        `   └─ TILT / GAP MEASUREMENT         : FUTURE SCOPE - NOT MEASURED
+` +
+                    `>> NOTE: NO FLAG IS NOT A DIAGNOSIS - EDUCATIONAL PROTOTYPE ONLY.`;
             }
 
             // Stream Robotic Text
@@ -1298,9 +1300,9 @@
 
 
             // 4. Update Telemetry 2x2 Metric Tiles
-            document.getElementById('kpiGap').textContent = `${data.displacement_gap_mm} mm`;
-            document.getElementById('kpiTilt').textContent = `${data.angulation_deg}°`;
-            document.getElementById('kpiLength').textContent = `${data.length_mm} mm`;
+            document.getElementById('kpiGap').textContent = 'Not measured';
+            document.getElementById('kpiTilt').textContent = 'Not measured';
+            document.getElementById('kpiLength').textContent = data.bbox ? `${data.bbox[2]-data.bbox[0]} x ${data.bbox[3]-data.bbox[1]} px` : '-- px';
             document.getElementById('kpiConf').textContent = `${data.confidence_pct}%`;
 
             // 5. Update Viewport Radiograph
