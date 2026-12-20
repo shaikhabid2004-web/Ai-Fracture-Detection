@@ -445,8 +445,32 @@
             footer.robot-footer { padding: 1rem 0.85rem; }
         }
 
+        .auth-view { max-width: 880px; width: calc(100% - 3rem); margin: 2.5rem auto; flex: 1; }
+        .landing-card, .login-card { background: var(--hero-bg); border: 1px solid var(--border-highlight); border-radius: var(--radius-md); box-shadow: var(--shadow); padding: 2.5rem 2rem; text-align: center; }
+        .landing-icon { font-size: 3rem; margin-bottom: 0.75rem; }
+        .landing-title { font-family: var(--font-display); font-size: clamp(1.8rem, 5vw, 2.8rem); font-weight: 900; letter-spacing: 0.03em; }
+        .landing-line { color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; margin: 0.75rem auto 1.5rem; max-width: 560px; }
+        .landing-actions { display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap; }
+        .btn-primary-lg, .btn-ghost-lg { min-height: 48px; padding: 0.75rem 1.6rem; border-radius: var(--radius-sm); font-family: var(--font-ui); font-size: 1rem; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+        .btn-primary-lg { background: var(--primary); color: var(--on-primary); border: 1px solid var(--accent-cyan); }
+        .btn-primary-lg:hover { background: var(--primary-hover); }
+        .btn-ghost-lg { background: var(--inset-bg); color: var(--text-main); border: 1px solid var(--border-subtle); }
+        .btn-ghost-lg:hover { border-color: var(--accent-cyan); color: var(--accent-cyan); }
+        .landing-notice { margin-top: 1.5rem; color: var(--notice-text); font-size: 0.9rem; font-weight: 600; }
+        .landing-notice a { color: var(--accent-cyan); }
+        .login-card { max-width: 420px; margin: 0 auto; text-align: left; }
+        .login-card h2 { font-family: var(--font-display); font-size: 1.3rem; text-align: center; margin-bottom: 1.25rem; }
+        .login-field { margin-bottom: 1rem; }
+        .login-input { width: 100%; min-height: 48px; background: var(--inset-bg); border: 1px solid var(--border-subtle); color: var(--text-main); padding: 0.65rem 0.8rem; border-radius: var(--radius-sm); font-family: var(--font-ui); font-size: 1rem; }
+        .login-input:focus { border-color: var(--accent-cyan); }
+        .login-submit { width: 100%; margin-top: 0.25rem; }
+        .login-back { width: 100%; margin-top: 0.6rem; }
+        .btn-header-auth { min-height: 40px; padding: 0.4rem 0.9rem; border-radius: 4px; background: var(--primary); color: var(--on-primary); border: 1px solid var(--accent-cyan); font-family: var(--font-ui); font-size: 0.85rem; font-weight: 800; cursor: pointer; }
+        .btn-header-auth:hover { background: var(--primary-hover); }
+        @media (max-width: 560px) { .auth-view { width: calc(100% - 1.7rem); margin: 1.25rem auto; } .landing-card, .login-card { padding: 1.75rem 1.1rem; } .landing-actions .btn-primary-lg, .landing-actions .btn-ghost-lg { flex: 1 1 100%; } }
+
         @media print {
-            header.robot-header, .col-left, .viewport-top-bar, .notice-line, .about-section, footer.robot-footer { display: none !important; }
+            header.robot-header, .col-left, .viewport-top-bar, .notice-line, .about-section, footer.robot-footer, .auth-view { display: none !important; }
             body { background: #ffffff; color: #000000; }
             .workspace-grid { display: block; padding: 0; }
             .robot-hero-banner, .terminal-readout-box, .cyber-viewport-box { background: #ffffff; color: #000000; border-color: #999999; box-shadow: none; }
@@ -467,7 +491,7 @@
             </div>
         </div>
         <div class="header-meta">
-            <div class="system-status-pill" id="statusPill" data-state="idle" role="status" aria-live="polite">
+            <div class="system-status-pill" id="statusPill" data-state="idle" role="status" aria-live="polite" hidden>
                 <span class="pulse-core" aria-hidden="true"></span>
                 <span id="statusText">Idle — no X-ray loaded</span>
             </div>
@@ -476,10 +500,44 @@
                 <button type="button" class="theme-btn" data-theme-choice="dark" aria-label="Switch to dark mode" aria-pressed="false"><span aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
                 <button type="button" class="theme-btn" data-theme-choice="system" aria-label="Use system theme" aria-pressed="false"><span aria-hidden="true">◐</span><span class="theme-label">System</span></button>
             </div>
-            <a class="header-link" href="#about">About &amp; disclaimer</a>
+            <a class="header-link" href="#about" id="headerAboutLink">About &amp; disclaimer</a>
+            <button type="button" class="btn-header-auth" id="headerAuthBtn">Login</button>
         </div>
     </header>
 
+    <section class="auth-view" id="landingView" aria-labelledby="landingTitle">
+        <div class="landing-card">
+            <div class="landing-icon" aria-hidden="true">🩻</div>
+            <h2 class="landing-title" id="landingTitle">BoneSense AI</h2>
+            <p class="landing-line">AI fracture screening for X-ray images.</p>
+            <div class="landing-actions">
+                <button type="button" class="btn-primary-lg" id="landingLoginBtn">Login</button>
+                <a class="btn-ghost-lg" href="#about" id="landingAboutBtn">About &amp; disclaimer</a>
+            </div>
+            <p class="landing-notice" role="note">Research prototype, not for diagnosis. <a href="#about" id="landingLearnMore">Learn more</a></p>
+        </div>
+    </section>
+
+    <section class="auth-view" id="loginView" aria-labelledby="loginTitle" hidden>
+        <div class="login-card">
+            <h2 id="loginTitle">Login</h2>
+            <form id="loginForm" novalidate>
+                <div class="login-field">
+                    <label class="form-label" for="loginName">Name</label>
+                    <input class="login-input" id="loginName" name="name" type="text" autocomplete="username" required>
+                </div>
+                <div class="login-field">
+                    <label class="form-label" for="loginPassword">Password</label>
+                    <input class="login-input" id="loginPassword" name="password" type="password" autocomplete="current-password" required>
+                </div>
+                <div class="inline-error" id="loginError" role="alert"></div>
+                <button type="submit" class="btn-primary-lg login-submit" id="loginSubmitBtn">Login</button>
+                <button type="button" class="btn-ghost-lg login-back" id="loginBackBtn">Back</button>
+            </form>
+        </div>
+    </section>
+
+    <div id="appView" hidden>
     <p class="notice-line" role="note">Research prototype, not for diagnosis. <a href="#about">Learn more</a></p>
 
     <div class="workspace-grid">
@@ -642,8 +700,9 @@
             <div class="print-only" id="printSummary"></div>
         </main>
     </div>
+    </div>
 
-    <section class="cyber-card about-section" id="about" aria-labelledby="aboutHeading">
+    <section class="cyber-card about-section" id="about" aria-labelledby="aboutHeading" hidden>
         <h2 class="cyber-card-hdr" id="aboutHeading"><span>About &amp; disclaimer</span></h2>
         <h3>Disclaimer</h3>
         <p>Research prototype. Not for clinical diagnosis. Results must be reviewed by a qualified clinician.</p>
@@ -663,7 +722,7 @@
         Contact: <a href="mailto:shaikhabid2004@gmail.com">shaikhabid2004@gmail.com</a></p>
     </section>
 
-    <footer class="robot-footer">
+    <footer class="robot-footer" id="pageFooter" hidden>
         <div class="footer-inner">
             <p><a href="#about">About &amp; disclaimer</a> · <a href="https://github.com/shaikhabid2004-web/Ai-Fracture-Detection">GitHub</a></p>
             <p>Version 1.0</p>
@@ -1105,6 +1164,89 @@
             link.click();
         }
 
+        // ---------- Landing / login (demo gate only, not real security) ----------
+        const LOGIN_NAME = 'abid shaikh';
+        const LOGIN_PASSWORD_SHA256 = 'eb235c3f42755f29775ac42a74f1a819dc19cbde2998158c0ef445127f5c4aa1';
+        let samplesLoaded = false;
+
+        async function sha256Hex(text) {
+            const data = new TextEncoder().encode(text);
+            const digest = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(digest))
+                .map((b) => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        function showView(view) {
+            $('landingView').hidden = view !== 'landing';
+            $('loginView').hidden = view !== 'login';
+            $('appView').hidden = view !== 'app';
+            $('statusPill').hidden = view !== 'app';
+            $('headerAuthBtn').textContent = view === 'app' ? 'Logout' : 'Login';
+            if (view === 'app') {
+                $('about').hidden = false;
+                $('pageFooter').hidden = false;
+                if (!samplesLoaded) { samplesLoaded = true; loadSamples(); }
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function showAbout() {
+            $('about').hidden = false;
+            $('pageFooter').hidden = false;
+            $('about').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function setupAuth() {
+            let loggedIn = false;
+            try { loggedIn = sessionStorage.getItem('bonesense-login') === '1'; } catch (e) {}
+            showView(loggedIn ? 'app' : 'landing');
+
+            const goLogin = () => {
+                hideError('loginError');
+                showView('login');
+                $('loginName').focus();
+            };
+            $('landingLoginBtn').addEventListener('click', goLogin);
+            $('headerAuthBtn').addEventListener('click', () => {
+                if (!$('appView').hidden) {
+                    try { sessionStorage.removeItem('bonesense-login'); } catch (e) {}
+                    $('about').hidden = true;
+                    $('pageFooter').hidden = true;
+                    showView('landing');
+                } else {
+                    goLogin();
+                }
+            });
+            $('loginBackBtn').addEventListener('click', () => showView('landing'));
+            ['headerAboutLink', 'landingAboutBtn', 'landingLearnMore'].forEach((id) => {
+                $(id).addEventListener('click', (e) => { e.preventDefault(); showAbout(); });
+            });
+            document.querySelectorAll('a[href="#about"]').forEach((a) => {
+                if (!a.id) a.addEventListener('click', (e) => { e.preventDefault(); showAbout(); });
+            });
+
+            $('loginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                hideError('loginError');
+                const name = $('loginName').value.trim().toLowerCase().replace(/\s+/g, ' ');
+                const password = $('loginPassword').value;
+                let ok = false;
+                try {
+                    ok = name === LOGIN_NAME &&
+                        (await sha256Hex(password)) === LOGIN_PASSWORD_SHA256;
+                } catch (err) { ok = false; }
+                if (!ok) {
+                    showError('loginError', 'Wrong name or password. Try again.');
+                    $('loginPassword').value = '';
+                    $('loginPassword').focus();
+                    return;
+                }
+                try { sessionStorage.setItem('bonesense-login', '1'); } catch (err) {}
+                $('loginPassword').value = '';
+                showView('app');
+            });
+        }
+
         // ---------- Theme ----------
         const systemTheme = window.matchMedia('(prefers-color-scheme: light)');
         function applyTheme(choice, save) {
@@ -1130,6 +1272,7 @@
         // ---------- Init ----------
         document.addEventListener('DOMContentLoaded', () => {
             setupTheme();
+            setupAuth();
             setupUpload();
             setupViewTools();
             $('sampleSelect').addEventListener('change', (e) => {
@@ -1158,7 +1301,6 @@
             $('printBtn').addEventListener('click', () => window.print());
             updateMetadata();
             setState('idle');
-            loadSamples();
         });
     </script>
 </body>
