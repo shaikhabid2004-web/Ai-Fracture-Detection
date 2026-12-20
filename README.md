@@ -72,9 +72,10 @@ python src/app.py
 Then open http://localhost:5000/ in your browser.
 
 **Checkpoint note:** the trained fracture checkpoint (52 MB) is delivered as a
-GitHub Release asset (`v1.0-model` / `best_fracatlas_model.pt`); the app
-downloads it automatically on first startup if it is missing (override with
-the `CHECKPOINT_URL` environment variable).
+GitHub Release asset (`v1.1-model` / `best_fracatlas_v2.pt`, falling back to
+`v1.0-model` if unavailable); the app downloads it automatically on first
+startup if it is missing (override with the `CHECKPOINT_URL` environment
+variable).
 
 ## Deployment (Render) and hosted-model metrics
 
@@ -90,14 +91,30 @@ different split). Its own held-out test results (433 images) are:
 
 | Metric (retrained hosted model) | Value |
 | :--- | :--- |
-| Recall | 54.5% (42 of 77 fractures flagged) |
-| Precision | 62.7% |
-| Accuracy | 86.1% |
-| ROC AUC | 0.873 |
+| Recall | 62.3% (48 of 77 fractures flagged) |
+| Precision | 63.2% |
+| Accuracy | 86.8% |
+| F1 | 0.627 |
+| ROC AUC | 0.875 |
+
+(v1.1 checkpoint, 20 Dec 2026: the v1.0 retrained model was further
+fine-tuned on the same FracAtlas training split with stronger augmentation;
+held-out test recall improved 54.5% → 62.3% at similar precision. This is
+still FracAtlas only — see MURA note below.)
 
 Do not attribute the original study metrics (73.77% recall etc., 432-image
 test) to the hosted retrained model. Tilt angle and fracture gap remain
 future-scope only and are shown as "not measured" in the dashboard.
+
+**MURA / chest data status (honest):** Stanford MURA training is prepared in
+`src/train_mura_fracatlas.py` but **not yet trained on**, because MURA
+download requires accepting Stanford AIMI's data-use agreement (Redivis
+account) or a Kaggle login — neither can be bypassed. MURA is upper-extremity
+only (elbow, finger, forearm, hand, humerus, shoulder, wrist) with
+normal/abnormal labels (abnormal ≠ fracture); it has no chest or leg images,
+so it cannot give "all-body" coverage. Chest pneumonia/normal X-rays are not
+fracture data and are not used as fracture examples; RibFrac is chest CT
+(a different modality, multi-GB), not mixed into this X-ray model.
 
 ## Future scope
 

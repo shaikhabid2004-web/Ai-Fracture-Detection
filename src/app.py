@@ -48,17 +48,23 @@ LEGACY_CHECKPOINT = os.path.join(WORKSPACE_ROOT, "checkpoints", "best_fracture_m
 # if missing; override with CHECKPOINT_URL env var if the asset moves.
 CHECKPOINT_URL = os.environ.get(
     "CHECKPOINT_URL",
-    "https://github.com/shaikhabid2004-web/Ai-Fracture-Detection/releases/download/v1.0-model/best_fracatlas_model.pt",
+    "https://github.com/shaikhabid2004-web/Ai-Fracture-Detection/releases/download/v1.1-model/best_fracatlas_v2.pt",
+)
+# Fallback to the previous release if v1.1 is not published yet.
+CHECKPOINT_FALLBACK_URL = (
+    "https://github.com/shaikhabid2004-web/Ai-Fracture-Detection/releases/download/v1.0-model/best_fracatlas_model.pt"
 )
 if not os.path.exists(FRACATLAS_CHECKPOINT) and not os.path.exists(LEGACY_CHECKPOINT):
-    try:
-        os.makedirs(os.path.dirname(FRACATLAS_CHECKPOINT), exist_ok=True)
-        print(f"[BoneSense App] Downloading trained checkpoint from {CHECKPOINT_URL} ...")
-        urllib.request.urlretrieve(CHECKPOINT_URL, FRACATLAS_CHECKPOINT + ".tmp")
-        os.replace(FRACATLAS_CHECKPOINT + ".tmp", FRACATLAS_CHECKPOINT)
-        print("[BoneSense App] Checkpoint download complete.")
-    except Exception as e:
-        print(f"[BoneSense App] Checkpoint download failed ({e}); falling back to pretrained backbone.")
+    os.makedirs(os.path.dirname(FRACATLAS_CHECKPOINT), exist_ok=True)
+    for _url in (CHECKPOINT_URL, CHECKPOINT_FALLBACK_URL):
+        try:
+            print(f"[BoneSense App] Downloading trained checkpoint from {_url} ...")
+            urllib.request.urlretrieve(_url, FRACATLAS_CHECKPOINT + ".tmp")
+            os.replace(FRACATLAS_CHECKPOINT + ".tmp", FRACATLAS_CHECKPOINT)
+            print("[BoneSense App] Checkpoint download complete.")
+            break
+        except Exception as e:
+            print(f"[BoneSense App] Checkpoint download failed from {_url} ({e}); trying fallback.")
 
 
 if os.path.exists(MURA_CHECKPOINT):
