@@ -122,15 +122,6 @@
             border-radius: 4px; border: 1px solid var(--border-subtle);
         }
 
-        .disclaimer-banner {
-            max-width: 1560px; width: calc(100% - 3rem); margin: 1rem auto 0;
-            background: rgba(251, 191, 36, 0.12);
-            border: 1px solid var(--accent-amber);
-            color: #fde68a;
-            border-radius: var(--radius-md);
-            padding: 0.7rem 1rem;
-            font-size: 0.92rem; font-weight: 600; text-align: center;
-        }
 
         .workspace-grid {
             max-width: 1560px; width: 100%; margin: 0 auto;
@@ -386,6 +377,14 @@
         .footer-disclaimer { color: #fde68a; font-weight: 600; margin-top: 0.6rem; }
 
         .print-only { display: none; }
+        .notice-line { max-width:1560px; width:calc(100% - 3rem); margin:0.8rem auto 0; text-align:center; color:#fde68a; font-size:0.9rem; font-weight:600; }
+        .notice-line a, .header-link { color:var(--accent-cyan); }
+        .header-link { font-weight:700; text-decoration:none; min-height:40px; display:inline-flex; align-items:center; }
+        .about-section { max-width:1560px; width:calc(100% - 3rem); margin:0 auto 1.5rem; }
+        .about-section p { margin:0.55rem 0; color:var(--text-muted); line-height:1.6; }
+        .about-section h3 { margin:1rem 0 0.3rem; color:var(--text-main); font-size:0.95rem; }
+        .info-icon { cursor:help; color:var(--accent-cyan); font-style:normal; }
+        @media (max-width:560px){ .notice-line,.about-section{width:calc(100% - 1.7rem);} }
 
         @media (max-width: 1100px) {
             .workspace-grid { grid-template-columns: minmax(0, 1fr); }
@@ -394,7 +393,6 @@
         }
         @media (max-width: 560px) {
             header.robot-header { padding: 0.6rem 0.85rem; }
-            .disclaimer-banner { width: calc(100% - 1.7rem); }
             .workspace-grid { padding: 0.85rem; gap: 0.85rem; }
             .robot-hero-banner { padding: 1rem; }
             .telemetry-2x2 { grid-template-columns: minmax(0, 1fr); }
@@ -406,7 +404,7 @@
         }
 
         @media print {
-            header.robot-header, .col-left, .viewport-top-bar, .disclaimer-banner, footer.robot-footer { display: none !important; }
+            header.robot-header, .col-left, .viewport-top-bar, .notice-line, .about-section, footer.robot-footer { display: none !important; }
             body { background: #ffffff; color: #000000; }
             .workspace-grid { display: block; padding: 0; }
             .robot-hero-banner, .terminal-readout-box, .cyber-viewport-box { background: #ffffff; color: #000000; border-color: #999999; box-shadow: none; }
@@ -423,7 +421,7 @@
             <div class="robot-crest" aria-hidden="true">⚡</div>
             <div>
                 <h1 class="brand-name">BoneSense AI™</h1>
-                <div class="brand-sub">Fracture screening research prototype</div>
+                <div class="brand-sub">AI fracture screening</div>
             </div>
         </div>
         <div class="header-meta">
@@ -431,44 +429,36 @@
                 <span class="pulse-core" aria-hidden="true"></span>
                 <span id="statusText">Idle — no X-ray loaded</span>
             </div>
-            <div class="clock-terminal" id="liveClock" aria-label="Current time in UTC">--:--:-- UTC</div>
+            <a class="header-link" href="#about">About &amp; disclaimer</a>
         </div>
     </header>
 
-    <p class="disclaimer-banner" role="note">
-        Research prototype. Not for clinical diagnosis. Results must be reviewed by a qualified clinician.
-    </p>
+    <p class="notice-line" role="note">Research prototype, not for diagnosis. <a href="#about">Learn more</a></p>
 
     <div class="workspace-grid">
 
         <aside class="col-left">
             <section class="cyber-card" aria-labelledby="intakeHeading">
                 <h2 class="cyber-card-hdr" id="intakeHeading">
-                    <span>X-ray intake</span>
-                    <span class="hdr-tag">Step 1</span>
+                    <span>1. Choose X-ray</span>
                 </h2>
 
                 <div class="form-row">
-                    <label class="form-label" for="sampleSelect">Select a demo study</label>
+                    <label class="form-label" for="sampleSelect">Demo study</label>
                     <select class="cyber-select" id="sampleSelect">
-                        <option value="">-- Choose X-ray study --</option>
+                        <option value="">Choose study</option>
                     </select>
                     <div class="inline-error" id="samplesError" role="alert"></div>
                 </div>
 
                 <div class="form-row">
-                    <span class="form-label" id="uploadLabel">Or upload an X-ray file</span>
+                    <span class="form-label" id="uploadLabel">Or upload</span>
                     <div class="cyber-dropzone" id="dropzone" role="button" tabindex="0"
-                         aria-labelledby="uploadLabel" aria-describedby="uploadHelp privacyNote">
+                         aria-labelledby="uploadLabel" aria-describedby="uploadHelp">
                         <div class="dropzone-icon" aria-hidden="true">📥</div>
-                        <div class="dropzone-title">Drag and drop your X-ray here</div>
-                        <p class="dropzone-sub" id="uploadHelp">
-                            Accepts DICOM, PNG and JPEG. Maximum size 10 MB.
-                        </p>
+                        <div class="dropzone-title">Drop X-ray here</div>
+                        <p class="dropzone-sub" id="uploadHelp">DICOM, PNG, JPEG · max 10 MB</p>
                         <button type="button" class="btn-browse" id="browseBtn">Browse files</button>
-                        <p class="privacy-note" id="privacyNote">
-                            Do not upload images that contain patient names or other personal details.
-                        </p>
                         <input type="file" id="fileInput" accept=".dcm,.dicom,image/png,image/jpeg" hidden>
                     </div>
                     <div class="file-loaded-box" id="fileLoadedBox">
@@ -481,36 +471,35 @@
 
                 <button type="button" class="btn-robot-scan" id="analyzeBtn" disabled>
                     <span aria-hidden="true">⚡</span>
-                    <span id="analyzeBtnText">Run AI scan</span>
+                    <span id="analyzeBtnText">2. Run AI scan</span>
                 </button>
-                <button type="button" class="btn-reset" id="resetBtn">Reset / New scan</button>
+                <button type="button" class="btn-reset" id="resetBtn">Reset</button>
                 <div class="inline-error" id="scanError" role="alert"></div>
             </section>
 
             <section class="cyber-card" aria-labelledby="resultsHeading">
                 <h2 class="cyber-card-hdr" id="resultsHeading">
-                    <span>Scan results</span>
-                    <span class="hdr-tag">Research prototype</span>
+                    <span>3. Results</span>
                 </h2>
-                <p class="results-empty" id="resultsEmpty">Run a scan to see results.</p>
+                <p class="results-empty" id="resultsEmpty">No results yet.</p>
                 <div class="telemetry-2x2" id="resultsGrid" hidden>
                     <div class="telemetry-tile">
-                        <span class="telemetry-tile-lbl">AI confidence</span>
+                        <span class="telemetry-tile-lbl">Confidence</span>
                         <span class="telemetry-tile-val" id="kpiConf"></span>
-                        <span class="telemetry-tile-sub">Model score from the scan</span>
+                        
                     </div>
                     <div class="telemetry-tile">
-                        <span class="telemetry-tile-lbl"><abbr title="Region of interest: the approximate area the model responded to">Approx. ROI</abbr> size</span>
+                        <span class="telemetry-tile-lbl">ROI size <span class="info-icon" title="Region of interest: approximate area the model responded to" aria-label="Region of interest: approximate area the model responded to">ⓘ</span></span>
                         <span class="telemetry-tile-val" id="kpiRoi"></span>
-                        <span class="telemetry-tile-sub">Model response area, in pixels</span>
+                        <span class="telemetry-tile-sub">pixels</span>
                     </div>
                     <div class="telemetry-tile">
-                        <span class="telemetry-tile-lbl">Body region</span>
+                        <span class="telemetry-tile-lbl">Region</span>
                         <span class="telemetry-tile-val" id="kpiAnatomy"></span>
                         <span class="telemetry-tile-sub" id="kpiAnatomySub"></span>
                     </div>
                     <div class="telemetry-tile">
-                        <span class="telemetry-tile-lbl">Pattern subtype</span>
+                        <span class="telemetry-tile-lbl">Subtype</span>
                         <span class="telemetry-tile-val" id="kpiSubtype"></span>
                         <span class="telemetry-tile-sub" id="kpiSubtypeSub"></span>
                     </div>
@@ -520,12 +509,12 @@
             <section class="cyber-card" aria-labelledby="exportHeading">
                 <h2 class="cyber-card-hdr" id="exportHeading"><span>Export</span></h2>
                 <div class="sidebar-actions">
-                    <span class="btn-wrap" id="exportWrap" title="Run a scan first — export is available once a result exists">
+                    <span class="btn-wrap" id="exportWrap" title="Run a scan first">
                         <button type="button" class="btn-cyber-outline" id="exportBtn" disabled>
                             <span aria-hidden="true">💾</span><span>Export image</span>
                         </button>
                     </span>
-                    <span class="btn-wrap" id="printWrap" title="Run a scan first — printing is available once a result exists">
+                    <span class="btn-wrap" id="printWrap" title="Run a scan first">
                         <button type="button" class="btn-cyber-outline" id="printBtn" disabled>
                             <span aria-hidden="true">🖨️</span><span>Print report</span>
                         </button>
@@ -538,30 +527,24 @@
             <section class="robot-hero-banner" aria-labelledby="summaryHeading">
                 <div class="robot-badges-row">
                     <div class="robot-badge-tile">
-                        <div class="robot-badge-lbl"><span aria-hidden="true">📁</span><span>Target study</span></div>
+                        <div class="robot-badge-lbl"><span aria-hidden="true">📁</span><span>Study</span></div>
                         <div class="robot-badge-val" id="heroStudyVal">None selected</div>
-                        <div class="robot-badge-sub" id="heroStudySub">Choose a study or upload an X-ray</div>
                     </div>
                     <div class="robot-badge-tile">
-                        <div class="robot-badge-lbl"><span aria-hidden="true">🦴</span><span>Anatomical target</span></div>
+                        <div class="robot-badge-lbl"><span aria-hidden="true">🦴</span><span>Region</span></div>
                         <div class="robot-badge-val" id="heroAnatomyVal">None selected</div>
-                        <div class="robot-badge-sub" id="heroAnatomySub">Detected when you run a scan</div>
                     </div>
                     <div class="robot-badge-tile">
-                        <div class="robot-badge-lbl"><span aria-hidden="true">🩻</span><span>Modality</span></div>
+                        <div class="robot-badge-lbl"><span aria-hidden="true">🩻</span><span>Type</span></div>
                         <div class="robot-badge-val" id="heroModalityVal">None selected</div>
-                        <div class="robot-badge-sub" id="heroModalitySub">Accepts DICOM, PNG and JPEG</div>
                     </div>
                 </div>
 
                 <div class="terminal-readout-box">
                     <h3 class="terminal-header" id="summaryHeading">
-                        <span><span aria-hidden="true">📋</span> AI Analysis Summary</span>
+                        <span>Summary</span>
                     </h3>
-                    <div class="terminal-text" id="summaryText">No X-ray loaded yet. Choose a demo study or upload an X-ray image, then run the AI scan.</div>
-                    <p class="summary-disclaimer">
-                        Research prototype. Not for clinical diagnosis. Results must be reviewed by a qualified clinician.
-                    </p>
+                    <div class="terminal-text" id="summaryText">Choose an X-ray to begin.</div>
                 </div>
             </section>
 
@@ -571,26 +554,26 @@
 
             <section class="cyber-viewport-box" aria-labelledby="viewerHeading">
                 <h2 class="terminal-header" id="viewerHeading" style="padding:0.6rem 0.85rem 0; border-bottom:none; margin-bottom:0;">
-                    <span>X-ray viewer</span>
+                    <span>Viewer</span>
                 </h2>
                 <div class="viewport-top-bar">
                     <div class="tab-cluster" role="group" aria-label="View tools">
                         <button type="button" class="tab-btn active" id="tabCalipers" data-view="calipers" aria-pressed="true" disabled>
-                            <span aria-hidden="true">📐</span><span>Measurement tool</span>
+                            <span aria-hidden="true">📐</span><span>Measure</span>
                         </button>
                         <button type="button" class="tab-btn" id="tabCam" data-view="cam" aria-pressed="false" disabled>
                             <span aria-hidden="true">🔥</span><span>Heatmap</span>
                         </button>
                         <button type="button" class="tab-btn" id="tabComposite" data-view="composite" aria-pressed="false" disabled>
-                            <span aria-hidden="true">📋</span><span>3-panel composite</span>
+                            <span aria-hidden="true">📋</span><span>3-panel</span>
                         </button>
                         <button type="button" class="tab-btn" id="tabRaw" data-view="raw" aria-pressed="false" disabled>
-                            <span aria-hidden="true">🩻</span><span>Raw X-ray</span>
+                            <span aria-hidden="true">🩻</span><span>Raw</span>
                         </button>
                     </div>
                     <div class="preset-cluster" role="group" aria-label="Contrast modes">
                         <button type="button" class="btn-preset active" data-preset="normal" aria-pressed="true" disabled>Standard</button>
-                        <button type="button" class="btn-preset" data-preset="contrast" aria-pressed="false" disabled>High contrast</button>
+                        <button type="button" class="btn-preset" data-preset="contrast" aria-pressed="false" disabled>Contrast</button>
                         <button type="button" class="btn-preset" data-preset="invert" aria-pressed="false" disabled>Invert</button>
                     </div>
                 </div>
@@ -598,12 +581,12 @@
                 <div class="viewport-screen">
                     <div class="scanner-overlay" id="scannerLoader" aria-hidden="true">
                         <div class="scanner-ring"></div>
-                        <div class="scanner-text">Scanning X-ray…</div>
+                        <div class="scanner-text">Scanning…</div>
                         <p class="scanner-sub" id="scannerSub"></p>
                     </div>
                     <div class="empty-state" id="emptyState">
                         <div class="empty-state-icon" aria-hidden="true">🩻</div>
-                        <p>No X-ray loaded. Choose a study or upload an image to begin.</p>
+                        <p>No X-ray loaded.</p>
                     </div>
                     <img id="mainDisplay" class="radiograph-display" alt="X-ray image and AI overlay">
                 </div>
@@ -613,29 +596,30 @@
         </main>
     </div>
 
+    <section class="cyber-card about-section" id="about" aria-labelledby="aboutHeading">
+        <h2 class="cyber-card-hdr" id="aboutHeading"><span>About &amp; disclaimer</span></h2>
+        <h3>Disclaimer</h3>
+        <p>Research prototype. Not for clinical diagnosis. Results must be reviewed by a qualified clinician.</p>
+        <h3>Privacy</h3>
+        <p>Do not upload images that contain patient names or other personal details.</p>
+        <h3>What this is</h3>
+        <p>BoneSense AI is an educational fracture-screening research prototype, built as an MCA final-year project. It is not clinically validated and its output is a screening flag only — never a diagnosis.</p>
+        <h3>How it works</h3>
+        <p>A ResNet-18 model with attention layers, trained on the FracAtlas dataset, analyses the X-ray and shows a fracture score, body region, heatmap and approximate highlighted region (ROI).</p>
+        <h3>Limits</h3>
+        <p>It does not measure fracture angle or gap. Scores are model estimates and can be wrong; a qualified clinician must review any real case.</p>
+        <h3>Files</h3>
+        <p>Accepts DICOM, PNG and JPEG X-ray images, maximum 10 MB.</p>
+        <h3>Project</h3>
+        <p>Version 1.0 · Built by Abid Shaikh, Sanjivani University.<br>
+        GitHub: <a href="https://github.com/shaikhabid2004-web/Ai-Fracture-Detection">github.com/shaikhabid2004-web/Ai-Fracture-Detection</a><br>
+        Contact: <a href="mailto:shaikhabid2004@gmail.com">shaikhabid2004@gmail.com</a></p>
+    </section>
+
     <footer class="robot-footer">
         <div class="footer-inner">
-            <div>
-                <h2>About BoneSense AI</h2>
-                <p>
-                    BoneSense AI is an educational fracture-screening research prototype built as an MCA
-                    final-year project. It analyses an X-ray image with a ResNet-18 model with attention
-                    layers trained on the FracAtlas dataset, and shows a fracture screening score, the
-                    detected body region, a heatmap and an approximate highlighted region. It does not
-                    measure fracture angle or gap, it has not been clinically validated, and its output
-                    is a screening flag only — never a diagnosis.
-                </p>
-                <p class="footer-disclaimer">
-                    Research prototype. Not for clinical diagnosis. Results must be reviewed by a qualified clinician.
-                </p>
-            </div>
-            <div>
-                <h2>Project</h2>
-                <p>Version 1.0</p>
-                <p>GitHub: <a href="https://github.com/shaikhabid2004-web/Ai-Fracture-Detection">github.com/shaikhabid2004-web/Ai-Fracture-Detection</a></p>
-                <p>Contact: <a href="mailto:shaikhabid2004@gmail.com">shaikhabid2004@gmail.com</a></p>
-                <p>Accepts DICOM, PNG and JPEG X-ray images.</p>
-            </div>
+            <p><a href="#about">About &amp; disclaimer</a> · <a href="https://github.com/shaikhabid2004-web/Ai-Fracture-Detection">GitHub</a></p>
+            <p>Version 1.0</p>
         </div>
     </footer>
 
@@ -657,23 +641,14 @@
 
         const $ = (id) => document.getElementById(id);
 
-        // Live UTC clock
-        function updateClock() {
-            const now = new Date();
-            const pad = (n) => String(n).padStart(2, '0');
-            $('liveClock').textContent =
-                pad(now.getUTCHours()) + ':' + pad(now.getUTCMinutes()) + ':' + pad(now.getUTCSeconds()) + ' UTC';
-        }
-        setInterval(updateClock, 1000);
-        updateClock();
 
         // ---------- Single status state machine ----------
         const STATUS_MESSAGES = {
-            idle: 'Idle — no X-ray loaded',
-            loaded: 'X-ray loaded — ready to scan',
-            scanning: 'Scanning X-ray…',
-            done: 'Scan complete',
-            error: 'Something went wrong'
+            idle: 'Idle',
+            loaded: 'Ready',
+            scanning: 'Scanning…',
+            done: 'Done',
+            error: 'Error'
         };
 
         function hasImage() { return Boolean(selectedSample || selectedFile); }
@@ -689,15 +664,15 @@
             if (!scanning) $('scannerSub').textContent = '';
 
             $('analyzeBtn').disabled = !hasImage() || scanning;
-            $('analyzeBtnText').textContent = scanning ? 'Scanning…' : 'Run AI scan';
+            $('analyzeBtnText').textContent = scanning ? 'Scanning…' : '2. Run AI scan';
 
             const hasResult = Boolean(currentAnalysis) && next === 'done';
             $('exportBtn').disabled = !hasResult;
             $('printBtn').disabled = !hasResult;
-            $('exportWrap').title = hasResult ? 'Download the 3-panel composite image'
-                : 'Run a scan first — export is available once a result exists';
-            $('printWrap').title = hasResult ? 'Print the AI analysis summary'
-                : 'Run a scan first — printing is available once a result exists';
+            $('exportWrap').title = hasResult ? 'Download image'
+                : 'Run a scan first';
+            $('printWrap').title = hasResult ? 'Print report'
+                : 'Run a scan first';
 
             document.querySelectorAll('.tab-btn, .btn-preset').forEach((btn) => {
                 btn.disabled = !hasImage() || scanning;
@@ -736,9 +711,9 @@
         function wakingTimer() {
             return setTimeout(() => {
                 $('scannerSub').textContent =
-                    'Server is waking up, this can take up to a minute…';
+                    'Server waking up…';
                 if (uiState === 'scanning') {
-                    $('statusText').textContent = 'Scanning — server is waking up…';
+                    $('statusText').textContent = 'Scanning — waking up…';
                 }
             }, 10000);
         }
@@ -751,7 +726,7 @@
                 const res = await fetch('/api/samples');
                 if (!res.ok) throw new Error('samples request failed');
                 const categories = await res.json();
-                sel.innerHTML = '<option value="">-- Choose X-ray study --</option>';
+                sel.innerHTML = '<option value="">Choose study</option>';
                 if (Array.isArray(categories)) {
                     categories.forEach((cat) => {
                         if (cat.samples && Array.isArray(cat.samples)) {
@@ -774,7 +749,7 @@
                 }
             } catch (err) {
                 showError('samplesError',
-                    'Could not load the demo studies. Check your connection and try again.', 'samples');
+                    'Could not load studies.', 'samples');
             }
         }
 
@@ -783,7 +758,7 @@
             currentAnalysis = null;
             $('resultsGrid').hidden = true;
             $('resultsEmpty').hidden = false;
-            $('resultsEmpty').textContent = 'Run a scan to see results.';
+            $('resultsEmpty').textContent = 'No results yet.';
             $('verdictStrip').className = 'cyber-verdict-strip';
             $('verdictTitle').textContent = '';
             $('printSummary').innerHTML = '';
@@ -792,25 +767,17 @@
         function updateMetadata() {
             if (selectedSample) {
                 $('heroStudyVal').textContent = selectedSample.label;
-                $('heroStudySub').textContent = 'Demo study from the included samples';
-                $('heroModalityVal').textContent = 'Digital X-ray (DX)';
-                $('heroModalitySub').textContent = 'DX means digital radiography';
+                $('heroModalityVal').textContent = 'X-ray';
             } else if (selectedFile) {
                 $('heroStudyVal').textContent = selectedFile.name;
-                $('heroStudySub').textContent = 'Uploaded X-ray file';
                 const isDicom = /\.(dcm|dicom)$/i.test(selectedFile.name);
-                $('heroModalityVal').textContent = isDicom ? 'DICOM X-ray' : 'Digital X-ray (DX)';
-                $('heroModalitySub').textContent = isDicom
-                    ? 'DICOM medical image file' : 'DX means digital radiography';
+                $('heroModalityVal').textContent = isDicom ? 'DICOM' : 'X-ray';
             } else {
                 $('heroStudyVal').textContent = 'None selected';
-                $('heroStudySub').textContent = 'Choose a study or upload an X-ray';
                 $('heroModalityVal').textContent = 'None selected';
-                $('heroModalitySub').textContent = 'Accepts DICOM, PNG and JPEG';
             }
             if (!currentAnalysis) {
-                $('heroAnatomyVal').textContent = hasImage() ? 'Not scanned yet' : 'None selected';
-                $('heroAnatomySub').textContent = 'Detected when you run a scan';
+                $('heroAnatomyVal').textContent = hasImage() ? '—' : 'None selected';
             }
         }
 
@@ -841,10 +808,10 @@
             const name = (file.name || '').toLowerCase();
             const okType = ACCEPTED_EXTENSIONS.some((ext) => name.endsWith(ext));
             if (!okType) {
-                return 'That file type is not supported. Please choose a DICOM (.dcm), PNG or JPEG X-ray image.';
+                return 'Unsupported file. Use DICOM, PNG or JPEG.';
             }
             if (file.size > MAX_FILE_BYTES) {
-                return 'That file is larger than 10 MB. Please choose a smaller X-ray image.';
+                return 'File over 10 MB.';
             }
             return null;
         }
@@ -879,12 +846,12 @@
             $('fileMeta').appendChild(document.createTextNode('✓ ' + file.name));
             const small = document.createElement('small');
             small.textContent = (file.size / 1024).toFixed(1) + ' KB' +
-                (isImage ? '' : ' — DICOM preview is not shown in the browser');
+                (isImage ? '' : ' — no preview');
             $('fileMeta').appendChild(small);
             $('fileLoadedBox').classList.add('visible');
 
             showViewerImage(previewUrl, 'Uploaded X-ray: ' + file.name);
-            onImageLoaded('X-ray loaded: ' + file.name + '. Press "Run AI scan" to analyse it.');
+            onImageLoaded('Ready: ' + file.name);
         }
 
         function removeFile() {
@@ -897,7 +864,7 @@
                 clearResult();
                 updateMetadata();
                 $('summaryText').textContent =
-                    'No X-ray loaded yet. Choose a demo study or upload an X-ray image, then run the AI scan.';
+                    'Choose an X-ray to begin.';
                 setState('idle');
             } else {
                 updateMetadata();
@@ -957,7 +924,7 @@
             else formData.append('sample_id', selectedSample.id);
 
             setState('scanning');
-            $('summaryText').textContent = 'Scanning X-ray… please wait.';
+            $('summaryText').textContent = 'Scanning…';
             const timer = wakingTimer();
             try {
                 const res = await fetch('/api/analyze', { method: 'POST', body: formData });
@@ -969,9 +936,9 @@
             } catch (err) {
                 currentAnalysis = null;
                 $('summaryText').textContent =
-                    'The scan could not be completed. Your X-ray is still loaded — please retry.';
+                    'Scan failed. Please retry.';
                 showError('scanError',
-                    'The scan failed. The server may be waking up or busy. Your image is kept, so you can retry.',
+                    'Scan failed. Please retry.',
                     'analyze');
                 setState('error');
             } finally {
@@ -989,25 +956,18 @@
             const subtype = (data.subtype || '').split('(')[0].trim();
 
             $('heroStudyVal').textContent = data.sample_name || (selectedSample ? selectedSample.label : (selectedFile ? selectedFile.name : 'X-ray'));
-            $('heroStudySub').textContent = data.is_fracture ? 'Fracture screening flag raised' : 'No screening flag raised';
             $('heroAnatomyVal').textContent = portion ? bodyPart + ' (' + portion + ')' : bodyPart;
-            $('heroAnatomySub').textContent = (data.anatomy_confidence != null)
-                ? 'Region classification confidence: ' + data.anatomy_confidence + '%'
-                : 'Region detected by the model';
-            $('heroModalityVal').textContent = 'Digital X-ray (DX)';
-            $('heroModalitySub').textContent = 'DX means digital radiography';
+            $('heroModalityVal').textContent = 'X-ray';
 
             const lines = [];
-            lines.push('Body region: ' + bodyPart + (portion ? ' (' + portion + ')' : ''));
+            lines.push('Region: ' + bodyPart + (portion ? ' (' + portion + ')' : ''));
             if (data.is_fracture) {
-                lines.push('Result: FRACTURE SCREENING FLAG (model confidence ' + data.confidence_pct + '%)');
-                lines.push('Approximate ROI (region of interest) size: ' + roi);
-                if (subtype) lines.push('Pattern subtype: ' + subtype + ' (' + data.subtype_confidence + '% match)');
+                lines.push('Fracture flag — ' + data.confidence_pct + '%');
+                lines.push('ROI: ' + roi);
+                if (subtype) lines.push('Subtype: ' + subtype + ' (' + data.subtype_confidence + '%)');
             } else {
-                lines.push('Result: NO SCREENING FLAG (model confidence ' + data.confidence_pct + '%)');
-                lines.push('No flag is not a diagnosis. A qualified clinician must review any real case.');
+                lines.push('No fracture flag — ' + data.confidence_pct + '%');
             }
-            lines.push('Screening only — this educational prototype does not measure fracture angle or gap.');
             $('summaryText').textContent = lines.join('\n');
 
             const strip = $('verdictStrip');
@@ -1020,14 +980,14 @@
             $('kpiConf').textContent = data.confidence_pct + '%';
             $('kpiRoi').textContent = roi;
             $('kpiAnatomy').textContent = bodyPart;
-            $('kpiAnatomySub').textContent = portion || 'Region detected by the model';
+            $('kpiAnatomySub').textContent = portion || '';
             $('kpiSubtype').textContent = subtype || 'Not available';
             $('kpiSubtypeSub').textContent = (data.subtype_confidence != null)
-                ? data.subtype_confidence + '% match' : '';
+                ? data.subtype_confidence + '%' : '';
 
             $('printSummary').innerHTML = '';
             const h = document.createElement('h2');
-            h.textContent = 'BoneSense AI — AI Analysis Summary';
+            h.textContent = 'BoneSense AI — Summary';
             const p = document.createElement('p');
             p.style.whiteSpace = 'pre-line';
             p.textContent = lines.join('\n');
@@ -1086,7 +1046,7 @@
             showViewerImage(null);
             updateMetadata();
             $('summaryText').textContent =
-                'No X-ray loaded yet. Choose a demo study or upload an X-ray image, then run the AI scan.';
+                'Choose an X-ray to begin.';
             setState('idle');
         }
 
@@ -1119,9 +1079,8 @@
                 if (previewUrl) { URL.revokeObjectURL(previewUrl); previewUrl = null; }
                 showViewerImage(null);
                 $('emptyState').querySelector('p').textContent =
-                    'Demo study selected: ' + selectedSample.label + '. Press "Run AI scan" to see the X-ray and result.';
-                onImageLoaded('Demo study selected: ' + selectedSample.label +
-                    '. Press "Run AI scan" to analyse it.');
+                    'Selected: ' + selectedSample.label;
+                onImageLoaded('Ready: ' + selectedSample.label);
             });
             $('analyzeBtn').addEventListener('click', runAnalysis);
             $('resetBtn').addEventListener('click', resetAll);
