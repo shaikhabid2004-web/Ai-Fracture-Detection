@@ -103,60 +103,20 @@ if os.path.exists(ANNOTATIONS_PATH):
 
 @app.route('/api/samples', methods=['GET'])
 def get_samples():
-    sample_categories = [
-        {
-            "category": "🦵 Lower Extremity / Leg & Dual Tib-Fib",
-            "samples": [
-                {"id": "8.jpg.png", "filename": "Study #08: Paired AP/LAT Tibia-Fibula Fracture [Leg Fracture]"},
-                {"id": "1.jpg.png", "filename": "Study #01: Acute Displaced Tibia Fracture [Leg Fracture]"},
-                {"id": "IMG0003297", "filename": "Study #3297: Distal Tibia Cortical Fracture [Leg Fracture]"},
-                {"id": "IMG0003308", "filename": "Study #3308: Midshaft Tibia-Fibula Fracture [Leg Fracture]"},
-                {"id": "IMG0000129", "filename": "Study #0129: Normal Intact Lower Leg [Leg Normal]"},
-                {"id": "IMG0000303", "filename": "Study #0303: Healthy Paired Tibia-Fibula [Leg Normal]"}
-            ]
-        },
-        {
-            "category": "🦴 Shoulder Girdle & Clavicle",
-            "samples": [
-                {"id": "IMG0002302", "filename": "Study #2302: Humeral Neck Fracture [Shoulder Fracture]"},
-                {"id": "IMG0002303", "filename": "Study #2303: Displaced Clavicular Fracture [Shoulder Fracture]"},
-                {"id": "IMG0002304", "filename": "Study #2304: Glenohumeral Displaced Fracture [Shoulder Fracture]"},
-                {"id": "IMG0001263", "filename": "Study #1263: Normal Shoulder Girdle & Joints [Shoulder Normal]"},
-                {"id": "IMG0000089", "filename": "Study #0089: Intact Clavicle & Scapula [Shoulder Normal]"},
-                {"id": "IMG0000347", "filename": "Study #0347: Intact Glenohumeral Articulation [Shoulder Normal]"}
-            ]
-        },
-        {
-            "category": "✋ Upper Extremity / Hand & Wrist",
-            "samples": [
-                {"id": "img_001", "filename": "Case #001: Distal Radius Multi-Bone Fracture [Hand Fracture]"},
-                {"id": "img_004", "filename": "Case #004: Carpal Scaphoid Step-Off Fracture [Hand Fracture]"},
-                {"id": "img_025", "filename": "Case #025: Metacarpal Displaced Cortical Fracture [Hand Fracture]"},
-                {"id": "IMG0003298", "filename": "Study #3298: Phalangeal Displaced Fracture [Hand Fracture]"},
-                {"id": "IMG0000012", "filename": "Study #0012: Normal Intact Carpal Architecture [Hand Normal]"},
-                {"id": "IMG0000406", "filename": "Study #0406: Healthy Radiocarpal Joint [Hand Normal]"}
-            ]
-        },
-        {
-            "category": "🩻 Pelvis & Hip Joint",
-            "samples": [
-                {"id": "IMG0003341", "filename": "Study #3341: Femoral Neck Cortical Interruption [Hip Fracture]"},
-                {"id": "IMG0003342", "filename": "Study #3342: Acetabular Subtype Step [Hip Fracture]"},
-                {"id": "IMG0001052", "filename": "Study #1052: Symmetrical Normal Pelvic Ring [Hip Normal]"},
-                {"id": "IMG0001442", "filename": "Study #1442: Normal Femoral Head & Neck [Hip Normal]"}
-            ]
-        },
-        {
-            "category": "🔬 Clinical Registry & Dual-View Archives",
-            "samples": [
-                {"id": "img_002", "filename": "Archive #002: Transverse Cortical Fracture"},
-                {"id": "img_005", "filename": "Archive #005: Oblique Fracture with Caliper Step"},
-                {"id": "img_010", "filename": "Archive #010: Greenstick / Incomplete Cortical"},
-                {"id": "img_018", "filename": "Archive #018: Dual-View Orthogonal AP/LAT"}
-            ]
-        }
-    ]
-    return jsonify(sample_categories)
+    # Only list demo images that are actually shipped in the repo
+    # (sample_data/). The full FracAtlas prepared set is gitignored, so
+    # listing those study IDs on the hosted demo made every preloaded
+    # sample fail with "No valid image provided".
+    sample_dir = os.path.join(WORKSPACE_ROOT, "sample_data")
+    samples = []
+    if os.path.isdir(sample_dir):
+        for name in sorted(os.listdir(sample_dir)):
+            if name.lower().endswith((".jpg", ".jpeg", ".png")):
+                label = os.path.splitext(name)[0].replace("sample", "Demo X-ray ")
+                samples.append({"id": name, "filename": f"{label} (included sample)"})
+    if not samples:
+        return jsonify([])
+    return jsonify([{"category": "Demo X-ray samples", "samples": samples}])
 
 @app.route('/api/model_info', methods=['GET'])
 def get_model_info():

@@ -2,6 +2,7 @@
 
 **Author:** Abid Shaikh · MCA Final-Year Project, Sanjivani University
 **GitHub:** [shaikhabid2004-web](https://github.com/shaikhabid2004-web)
+**Live demo:** [bonesense-fracture-ai.onrender.com](https://bonesense-fracture-ai.onrender.com/) (free tier — first load may take about a minute while the server wakes)
 
 BoneSense AI is an educational deep-learning prototype that screens bone X-rays
 for possible fractures and shows its reasoning visually. For each study it
