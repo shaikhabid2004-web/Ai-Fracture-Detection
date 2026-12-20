@@ -14,7 +14,7 @@ import cv2
 import numpy as np
 import torch
 import torch.nn.functional as F
-from flask import Flask, render_template, request, jsonify, send_file
+from flask import Flask, render_template, request, jsonify, send_file, redirect, Response
 
 cv2.setNumThreads(1)
 try:
@@ -117,6 +117,28 @@ def encode_img_b64(cv2_img):
 @app.route('/')
 def index():
     return render_template('index.html')
+
+@app.route('/health', methods=['GET'])
+def health():
+    return jsonify({
+        "status": "ok",
+        "model_loaded": bool(has_custom_weights),
+        "model": model_name if has_custom_weights else "pretrained-backbone-fallback",
+    })
+
+@app.route('/favicon.ico', methods=['GET'])
+def favicon():
+    # No icon asset shipped; return empty 204 instead of a 404 page.
+    return Response(status=204)
+
+@app.errorhandler(404)
+def handle_not_found(error):
+    # Shared links (WhatsApp/LinkedIn) sometimes get extra path/text
+    # appended. Send unknown non-API page paths to the homepage so the
+    # demo always opens; unknown API paths stay honest JSON 404s.
+    if request.path.startswith('/api/'):
+        return jsonify({"error": "not found"}), 404
+    return redirect('/', code=302)
 
 ANNOTATIONS_PATH = os.path.join(WORKSPACE_ROOT, "data", "fracatlas_prepared", "annotations.json")
 annotations_data = {}
