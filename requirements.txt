@@ -1,14 +1,13 @@
 # Core Deep Learning (CPU optimized - lightweight for cloud deployment)
 --extra-index-url https://download.pytorch.org/whl/cpu
 torch
-torchvision
+# torchvision intentionally NOT installed: importing it costs ~90 MB RSS
+# and OOM-killed the 512 MB free tier. Backbone is implemented in src/model.py.
 
 # Computer Vision & Image Processing
 opencv-python-headless
 Pillow
 numpy
-matplotlib
-scikit-learn
 
 # Web Application & WSGI Server for Render/Cloud
 Flask

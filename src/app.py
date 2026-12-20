@@ -1,6 +1,12 @@
 import os
+# Cap native thread pools / malloc arenas BEFORE importing torch/cv2:
+# Render free tier is 512 MB and extra threads balloon RSS.
+for _v in ("OMP_NUM_THREADS", "MKL_NUM_THREADS", "OPENBLAS_NUM_THREADS",
+           "NUMEXPR_NUM_THREADS", "VECLIB_MAXIMUM_THREADS"):
+    os.environ.setdefault(_v, "1")
+os.environ.setdefault("MALLOC_ARENA_MAX", "2")
 import sys
-import io
+import gc
 import base64
 import json
 import urllib.request
@@ -8,9 +14,18 @@ import cv2
 import numpy as np
 import torch
 import torch.nn.functional as F
-import torchvision.transforms as T
-from PIL import Image
 from flask import Flask, render_template, request, jsonify, send_file
+
+cv2.setNumThreads(1)
+try:
+    cv2.ocl.setUseOpenCL(False)
+except Exception:
+    pass
+torch.set_num_threads(1)
+try:
+    torch.set_num_interop_threads(1)
+except Exception:
+    pass
 
 WORKSPACE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, WORKSPACE_ROOT)
@@ -45,7 +60,6 @@ if not os.path.exists(FRACATLAS_CHECKPOINT) and not os.path.exists(LEGACY_CHECKP
     except Exception as e:
         print(f"[BoneSense App] Checkpoint download failed ({e}); falling back to pretrained backbone.")
 
-torch.set_num_threads(max(1, min(4, os.cpu_count() or 1)))
 
 if os.path.exists(MURA_CHECKPOINT):
     CHECKPOINT_PATH = MURA_CHECKPOINT
@@ -57,8 +71,16 @@ else:
 has_custom_weights = os.path.exists(CHECKPOINT_PATH)
 model = DualBoneFractureNetwork(pretrained=(not has_custom_weights), num_classes=1, num_subtypes=5)
 if has_custom_weights:
-    ckpt = torch.load(CHECKPOINT_PATH, map_location=DEVICE)
+    try:
+        # mmap + weights_only: avoid holding a second full copy of the
+        # 52 MB checkpoint in RAM while loading.
+        ckpt = torch.load(CHECKPOINT_PATH, map_location=DEVICE,
+                          weights_only=True, mmap=True)
+    except Exception:
+        ckpt = torch.load(CHECKPOINT_PATH, map_location=DEVICE, weights_only=True)
     model.load_state_dict(ckpt["model_state_dict"])
+    del ckpt
+    gc.collect()
     if "mura" in CHECKPOINT_PATH.lower():
         model_name = "Stanford MURA + FracAtlas DualBoneNet"
     elif "fracatlas" in CHECKPOINT_PATH.lower():
@@ -71,6 +93,10 @@ else:
 
 model.to(DEVICE)
 model.eval()
+# Serving only: freeze every parameter. Grad-CAM backprops to the input
+# tensor instead, so no 50+ MB of parameter gradients are allocated.
+for _p in model.parameters():
+    _p.requires_grad_(False)
 
 # Load Specialized Anatomy Classifier (Shoulder, Leg, Hand, Hip)
 anatomy_classifier = load_anatomy_classifier(device=DEVICE)
@@ -85,7 +111,7 @@ PRED_DIR = os.path.join(WORKSPACE_ROOT, "data", "predictions")
 os.makedirs(PRED_DIR, exist_ok=True)
 
 def encode_img_b64(cv2_img):
-    _, buf = cv2.imencode('.jpg', cv2_img)
+    _, buf = cv2.imencode('.jpg', cv2_img, [cv2.IMWRITE_JPEG_QUALITY, 80])
     return "data:image/jpeg;base64," + base64.b64encode(buf).decode('utf-8')
 
 @app.route('/')
@@ -208,16 +234,14 @@ def analyze():
         proc_gray = img_gray
 
     # Tensor preprocessing & scale matching (256x256 native model resolution)
-    pil_img = Image.fromarray(proc_gray)
-    transform = T.Compose([
-        T.ToTensor(),
-        T.Normalize(mean=[0.5], std=[0.5])
-    ])
-    tensor = transform(pil_img).unsqueeze(0).to(DEVICE)
+    # Equivalent to ToTensor + Normalize(0.5, 0.5), without torchvision.
+    tensor = torch.from_numpy(proc_gray.astype(np.float32) / 127.5 - 1.0)
+    tensor = tensor.unsqueeze(0).unsqueeze(0).to(DEVICE)
     tensor_256 = F.interpolate(tensor, size=(256, 256), mode='bilinear', align_corners=False)
+    del tensor
 
     # 1. Multi-Task Inference: Classification + Subtypes + Precision Crack Localization + Anatomy
-    with torch.no_grad():
+    with torch.inference_mode():
         out = model(tensor_256, return_subtypes=True, return_localization=True)
         if isinstance(out, tuple) and len(out) == 3:
             det_logits, sub_logits, loc_heat = out
@@ -265,7 +289,7 @@ def analyze():
         # Genuine shoulder fractures have high concentrated activation (max_loc >= 0.44, mean_loc >= 0.0085)
         has_crack_signal = (max_loc >= 0.44 and mean_loc >= 0.0085)
         is_fracture_prelim = (prob >= 0.60) and has_crack_signal
-        fused_saliency = 0.85 * loc_map + 0.15 * cam_map_512 if (loc_map is not None and has_crack_signal) else cam_map_512
+        fused_saliency = (0.85 * loc_map + 0.15 * cam_map_512).astype(np.float32) if (loc_map is not None and has_crack_signal) else cam_map_512
     elif is_dual:
         # Dual-view paired bone radiographs (Tibia-Fibula / Metatarsals):
         # Grad-CAM is the primary high-sensitivity spatial attention engine
@@ -275,7 +299,7 @@ def analyze():
         # Single-projection radiographs (Hand, Leg, Hip):
         has_crack_signal = (max_loc >= 0.20) or (prob >= 0.70)
         is_fracture_prelim = (prob >= 0.55) and has_crack_signal
-        fused_saliency = 0.60 * loc_map + 0.40 * cam_map_512 if (loc_map is not None and max_loc >= 0.15) else cam_map_512
+        fused_saliency = (0.60 * loc_map + 0.40 * cam_map_512).astype(np.float32) if (loc_map is not None and max_loc >= 0.15) else cam_map_512
 
     # 2. Extract Biomechanical Orthopedic Metrics & Sub-millimeter Crack Line (with Dual-Bone Isolation)
     metrics = extract_fracture_bbox_and_metrics(fused_saliency, proc_gray, is_fracture=is_fracture_prelim, mm_per_pixel=0.15)
@@ -369,6 +393,9 @@ def analyze():
     b64_calipers = encode_img_b64(vis_calipers)
     b64_composite = encode_img_b64(composite)
 
+    del tensor_256, loc_map, cam_map, cam_map_512, fused_saliency
+    del vis_base, cam_overlay, vis_calipers, composite, p1, p2, header_canvas
+    gc.collect()
     return jsonify({
         "sample_name": display_name,
         "is_fracture": is_fracture,

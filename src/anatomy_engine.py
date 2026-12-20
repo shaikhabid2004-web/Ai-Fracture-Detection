@@ -5,8 +5,8 @@ import time
 import torch
 import torch.nn as nn
 from PIL import Image
-import torchvision.transforms as T
 import torch.nn.functional as F
+import numpy as np
 
 ANATOMY_CLASSES = ["Shoulder", "Leg", "Hand", "Hip"]
 CHECKPOINT_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "checkpoints", "anatomy_classifier.pt")
@@ -118,11 +118,9 @@ def train_and_save_anatomy_classifier(fracatlas_root, model_backbone, device='cp
     random.shuffle(balanced)
     print(f"[Anatomy Engine] Training on {len(balanced)} balanced medical radiographs at native 256x256...")
     
-    transform = T.Compose([
-        T.Resize((256, 256)),
-        T.ToTensor(),
-        T.Normalize(mean=[0.5], std=[0.5])
-    ])
+    def transform(img):
+        arr = np.asarray(img.resize((256, 256)), dtype=np.float32)
+        return torch.from_numpy(arr / 127.5 - 1.0).unsqueeze(0)
     
     feats = []
     labels = []
@@ -170,7 +168,7 @@ def train_and_save_anatomy_classifier(fracatlas_root, model_backbone, device='cp
 def load_anatomy_classifier(device='cpu'):
     classifier = AnatomyClassifier(in_features=128, num_classes=4).to(device)
     if os.path.exists(CHECKPOINT_PATH):
-        classifier.load_state_dict(torch.load(CHECKPOINT_PATH, map_location=device))
+        classifier.load_state_dict(torch.load(CHECKPOINT_PATH, map_location=device, weights_only=True))
         classifier.eval()
         return classifier
     return None

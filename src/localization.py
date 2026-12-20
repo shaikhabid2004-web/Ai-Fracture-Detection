@@ -14,7 +14,10 @@ class GradCAMPlusPlus:
         self.model.register_cam_hooks()
 
     def generate_cam(self, input_tensor, target_class=0, return_subtypes=True):
-        self.model.zero_grad()
+        self.model.zero_grad(set_to_none=True)
+        # Backprop to the input only (parameters are frozen at serving),
+        # so no parameter-gradient buffers are allocated.
+        input_tensor = input_tensor.detach().clone().requires_grad_(True)
         output = self.model(input_tensor)
         
         if isinstance(output, tuple):
@@ -27,7 +30,7 @@ class GradCAMPlusPlus:
             prob = torch.sigmoid(output).item()
             sub_probs = None
             
-        score.backward(retain_graph=True)
+        score.backward()
         
         activations = self.model.activations # B x C x H x W
         gradients = self.model.gradients     # B x C x H x W
@@ -49,6 +52,11 @@ class GradCAMPlusPlus:
         else:
             cam = np.zeros_like(cam)
             
+        # Release retained graph tensors immediately (512 MB free tier).
+        self.model.activations = None
+        self.model.gradients = None
+        self.model.zero_grad(set_to_none=True)
+        del output, score, activations, gradients, weights, input_tensor
         if return_subtypes:
             return cam, prob, sub_probs
         return cam, prob

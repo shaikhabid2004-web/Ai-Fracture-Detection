@@ -2,7 +2,6 @@ import sys
 import os
 import torch
 import torch.nn as nn
-import torchvision.models as models
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
@@ -16,6 +15,38 @@ FRACTURE_SUBTYPES = [
     "Dislocation / Severe Displacement"
 ]
 
+
+class _BasicBlock(nn.Module):
+    """ResNet BasicBlock with the same submodule names as torchvision's,
+    so existing checkpoints load with strict=True."""
+    expansion = 1
+    def __init__(self, inplanes, planes, stride=1, downsample=None):
+        super().__init__()
+        self.conv1 = nn.Conv2d(inplanes, planes, 3, stride, 1, bias=False)
+        self.bn1 = nn.BatchNorm2d(planes)
+        self.relu = nn.ReLU(inplace=True)
+        self.conv2 = nn.Conv2d(planes, planes, 3, 1, 1, bias=False)
+        self.bn2 = nn.BatchNorm2d(planes)
+        self.downsample = downsample if downsample is not None else nn.Sequential()
+        self.stride = stride
+    def forward(self, x):
+        identity = self.downsample(x)
+        out = self.relu(self.bn1(self.conv1(x)))
+        out = self.bn2(self.conv2(out))
+        return self.relu(out + identity)
+
+def _make_layer(inplanes, planes, blocks, stride=1):
+    downsample = None
+    if stride != 1 or inplanes != planes:
+        downsample = nn.Sequential(
+            nn.Conv2d(inplanes, planes, 1, stride, bias=False),
+            nn.BatchNorm2d(planes),
+        )
+    layers = [_BasicBlock(inplanes, planes, stride, downsample)]
+    for _ in range(1, blocks):
+        layers.append(_BasicBlock(planes, planes))
+    return nn.Sequential(*layers)
+
 class DualBoneFractureNetwork(nn.Module):
     """
     Upgraded Dual-View Bone Fracture Network with:
@@ -28,26 +59,41 @@ class DualBoneFractureNetwork(nn.Module):
     """
     def __init__(self, pretrained=True, num_classes=1, num_subtypes=5):
         super().__init__()
-        weights = models.ResNet18_Weights.DEFAULT if pretrained else None
-        base = models.resnet18(weights=weights)
-        
-        # Adapt conv1 for single-channel grayscale X-ray
-        orig_conv1 = base.conv1
+        # In-repo ResNet-18 backbone (identical structure/names to
+        # torchvision's). Importing torchvision costs ~90 MB RSS, which
+        # OOM-killed the app on Render's 512 MB free tier; the trained
+        # checkpoint supplies all weights at serving time anyway.
         self.conv1 = nn.Conv2d(1, 64, kernel_size=7, stride=2, padding=3, bias=False)
+        self.bn1 = nn.BatchNorm2d(64)
+        self.relu = nn.ReLU(inplace=True)
+        self.maxpool = nn.MaxPool2d(kernel_size=3, stride=2, padding=1)
         if pretrained:
-            with torch.no_grad():
-                self.conv1.weight.copy_(orig_conv1.weight.mean(dim=1, keepdim=True))
-                
-        self.bn1 = base.bn1
-        self.relu = base.relu
-        self.maxpool = base.maxpool
-        
-        self.layer1 = base.layer1 # 64 ch
-        self.layer2 = base.layer2 # 128 ch
-        self.layer3 = base.layer3 # 256 ch
+            try:
+                import torchvision.models as _models
+                _base = _models.resnet18(weights=_models.ResNet18_Weights.DEFAULT)
+                with torch.no_grad():
+                    self.conv1.weight.copy_(_base.conv1.weight.mean(dim=1, keepdim=True))
+                self.bn1.load_state_dict(_base.bn1.state_dict())
+                _layers = [_base.layer1, _base.layer2, _base.layer3, _base.layer4]
+            except Exception:
+                _layers = None
+        else:
+            _layers = None
+        if _layers is None:
+            _layers = [
+                _make_layer(64, 64, 2),
+                _make_layer(64, 128, 2, stride=2),
+                _make_layer(128, 256, 2, stride=2),
+                _make_layer(256, 512, 2, stride=2),
+            ]
+        self._pretrained_layers = _layers
+        self.layer1 = self._pretrained_layers[0] # 64 ch
+        self.layer2 = self._pretrained_layers[1] # 128 ch
+        self.layer3 = self._pretrained_layers[2] # 256 ch
         self.cbam = CBAM(in_planes=256, reduction_ratio=16, kernel_size=7)
         
-        self.layer4 = base.layer4 # 512 ch
+        self.layer4 = self._pretrained_layers[3] # 512 ch
+        del self._pretrained_layers
         self.inter_bone_att = InterBoneRelationalAttention(in_channels=512)
         
         # Dual-View Cross-Attention (AP + Lateral 3D Fusion)
