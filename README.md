@@ -72,8 +72,8 @@ python src/app.py
 Then open http://localhost:5000/ in your browser.
 
 **Checkpoint note:** the trained fracture checkpoint (52 MB) is delivered as a
-GitHub Release asset (`v1.1-model` / `best_fracatlas_v2.pt`, falling back to
-`v1.0-model` if unavailable); the app downloads it automatically on first
+GitHub Release asset (`v1.2-model` / `best_fracatlas_v5_mura.pt`, falling back to
+`v1.1-model` if unavailable); the app downloads it automatically on first
 startup if it is missing (override with the `CHECKPOINT_URL` environment
 variable).
 
@@ -86,35 +86,29 @@ The live demo is deployed on Render's free plan from this repository
 **Important — hosted model vs. original study model:** the original trained
 checkpoint from the study above was not preserved in this repository, so the
 hosted demo uses a **retrained replacement checkpoint** (same architecture:
-ResNet-18 + CBAM + relational attention; FracAtlas, 3,941 unique images;
-different split). Its own held-out test results (433 images) are:
+ResNet-18 + CBAM + relational attention). The current hosted checkpoint
+(v1.2, 21 Dec 2026) was trained on FracAtlas plus Stanford MURA-v1.1
+(upper-extremity X-rays: elbow, finger, forearm, hand, humerus, shoulder,
+wrist). Its own held-out results are:
 
-| Metric (retrained hosted model) | Value |
-| :--- | :--- |
-| Recall | 62.3% (48 of 77 fractures flagged) |
-| Precision | 63.2% |
-| Accuracy | 86.8% |
-| F1 | 0.627 |
-| ROC AUC | 0.875 |
+| Test set | Recall | Precision | Specificity | F1 |
+| :--- | :--- | :--- | :--- | :--- |
+| MURA official valid (3,197 images) | 77.5% | 59.5% | 51.5% | 0.673 |
+| FracAtlas held-out (433 images) | 63.6% | 59.0% | — | 0.613 |
 
-(v1.1 checkpoint, 20 Dec 2026: the v1.0 retrained model was further
-fine-tuned on the same FracAtlas training split with stronger augmentation;
-held-out test recall improved 54.5% → 62.3% at similar precision. This is
-still FracAtlas only — see MURA note below.)
+**Honest limits:** MURA labels are normal/**abnormal** — abnormal does not
+mean fracture-only, and MURA covers the upper extremity only, not the whole
+body (no chest or leg images). The v1.2 model improves upper-body coverage
+(MURA recall 30.5% → 77.5% vs. the previous FracAtlas-only checkpoint), but
+at a real tradeoff: specificity on MURA fell to 51.5%, so normal X-rays are
+flagged as possible fractures more often (more false positives), and
+FracAtlas precision dipped slightly. This is an educational research
+prototype for screening support only — not clinically validated, not a
+diagnosis, and results must be reviewed by a qualified clinician.
 
 Do not attribute the original study metrics (73.77% recall etc., 432-image
 test) to the hosted retrained model. Tilt angle and fracture gap remain
 future-scope only and are shown as "not measured" in the dashboard.
-
-**MURA / chest data status (honest):** Stanford MURA training is prepared in
-`src/train_mura_fracatlas.py` but **not yet trained on**, because MURA
-download requires accepting Stanford AIMI's data-use agreement (Redivis
-account) or a Kaggle login — neither can be bypassed. MURA is upper-extremity
-only (elbow, finger, forearm, hand, humerus, shoulder, wrist) with
-normal/abnormal labels (abnormal ≠ fracture); it has no chest or leg images,
-so it cannot give "all-body" coverage. Chest pneumonia/normal X-rays are not
-fracture data and are not used as fracture examples; RibFrac is chest CT
-(a different modality, multi-GB), not mixed into this X-ray model.
 
 ## Future scope
 

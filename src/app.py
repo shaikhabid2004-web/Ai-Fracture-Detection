@@ -48,11 +48,11 @@ LEGACY_CHECKPOINT = os.path.join(WORKSPACE_ROOT, "checkpoints", "best_fracture_m
 # if missing; override with CHECKPOINT_URL env var if the asset moves.
 CHECKPOINT_URL = os.environ.get(
     "CHECKPOINT_URL",
-    "https://github.com/shaikhabid2004-web/Ai-Fracture-Detection/releases/download/v1.1-model/best_fracatlas_v2.pt",
+    "https://github.com/shaikhabid2004-web/Ai-Fracture-Detection/releases/download/v1.2-model/best_fracatlas_v5_mura.pt",
 )
-# Fallback to the previous release if v1.1 is not published yet.
+# Fallback to the previous release if v1.2 is not published yet.
 CHECKPOINT_FALLBACK_URL = (
-    "https://github.com/shaikhabid2004-web/Ai-Fracture-Detection/releases/download/v1.0-model/best_fracatlas_model.pt"
+    "https://github.com/shaikhabid2004-web/Ai-Fracture-Detection/releases/download/v1.1-model/best_fracatlas_v2.pt"
 )
 if not os.path.exists(FRACATLAS_CHECKPOINT) and not os.path.exists(LEGACY_CHECKPOINT):
     os.makedirs(os.path.dirname(FRACATLAS_CHECKPOINT), exist_ok=True)
